@@ -1,0 +1,109 @@
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext}
+\usepackage[varvw]{newtxmath}
+\usepackage{graphicx,booktabs,amsmath}
+\usepackage[hidelinks]{hyperref}
+\title{Structure, Communities, and Resilience of Football and Facebook Networks}
+\titlerunning{Football and Facebook Networks}
+\author{Yang Chutong 21365817}
+\authorrunning{Yang Chutong 21365817}
+\institute{Network Modeling}
+\begin{document}
+\maketitle
+\begin{abstract}
+This study examines two empirical networks: college football games among 115 teams and a combined Facebook friendship network containing 4,039 users. Exact degree, shortest-distance, and local-clustering distributions describe their structural properties. Football has a narrow degree range, a mean shortest distance of 2.508, and a mean clustering coefficient of 0.403. Facebook has a heterogeneous degree distribution, a mean shortest distance of 3.693, and a mean clustering coefficient of 0.606. Girvan--Newman community detection yields a ten-community football partition with modularity 0.600 and an adjusted Rand index of 0.778 relative to conference membership. Louvain detection yields sixteen Facebook communities with modularity 0.835. An aggregated community graph displays membership counts, internal connectivity, and connections between communities. Finally, fifty random node-removal trials are compared with an adaptive highest-degree attack. The largest component falls below half of its original size after removal fractions of approximately 0.442 and 0.186, respectively. These results connect local clustering and community organization with the different structural roles of nodes in maintaining connectivity.
+\keywords{Empirical networks \and Community detection \and Network resilience}
+\end{abstract}
+\section{Data and Methods}
+The football network records regular-season games between Division IA college teams in autumn 2000. A node is a team and an undirected edge records a game between two teams. Conference membership accompanies the data, providing an external classification for interpreting communities \cite{gn,newman}. The Facebook network combines ten anonymized ego networks collected through a Facebook application from survey participants. Nodes are users and undirected edges are friendship links. The combined graph includes the ego users and their connections to friends; its analysis describes the friendship structure observed within this collection \cite{fb,snap}.
+
+The complete published graphs are analyzed as simple, undirected, unweighted networks. Both are connected, with no self-loops or repeated undirected edges in the loaded graphs. Football contains $N=115$ nodes and $M=613$ edges; Facebook contains $N=4,039$ nodes and $M=88,234$ edges. Raw source files are retained with the code. All stochastic procedures use seed 21365817.
+
+For a node $i$, degree is $k_i$ and local clustering is
+\begin{equation}
+c_i=\frac{2t_i}{k_i(k_i-1)},\qquad C=\frac{1}{N}\sum_i c_i,
+\end{equation}
+where $t_i$ counts triangles incident to $i$ and $c_i=0$ for $k_i<2$. The degree distribution assigns probability $N_k/N$ to degree $k$. The shortest-distance distribution counts all distinct unordered node pairs, and its mean is
+\begin{equation}
+L=\frac{2}{N(N-1)}\sum_{i<j}d(i,j).
+\end{equation}
+Distances are computed exactly in batches of 64 sources using sparse unweighted shortest paths. Ordered source--target counts give the same normalized distribution; exported counts are divided by two to recover unordered pairs. Clustering histograms show fractions of nodes in twenty equal-width bins on $[0,1]$.
+
+\section{Statistical Properties}
+\begin{table}[t]
+\caption{Exact graph statistics. $C$ is the node-averaged local clustering coefficient.}
+\label{tab:stats}\centering
+\begin{tabular}{lrr}\toprule
+Quantity & Football & Facebook\\\midrule
+Nodes $N$ &115&4,039\\
+Edges $M$ &613&88,234\\
+Mean degree $2M/N$ &10.661&43.691\\
+Maximum degree &12&1,045\\
+Mean shortest distance $L$ &2.508&3.693\\
+Diameter &4&8\\
+Mean clustering $C$ &0.403&0.606\\
+Density &0.09352&0.01082\\\bottomrule
+\end{tabular}
+\end{table}
+Figure~\ref{fig:dist} presents all three distributions, with their means in Table~\ref{tab:stats}. Football's degree distribution is concentrated near its mean and has maximum degree 12. This pattern is consistent with the limited number of games played by each team. Its mean distance of 2.508 and diameter of four indicate that relatively few steps connect teams through chains of opponents.
+
+Facebook has a broad degree distribution, with maximum degree 1,045 compared with mean degree 43.691. The logarithmic axes expose its wide range of observed degrees. High-degree users coexist with many users having fewer connections. Its clustering distribution and mean of 0.606 indicate substantial closure among friends of a user. Despite having about 35 times as many nodes as Football, its mean shortest distance is only 3.693. Both networks therefore combine short paths with appreciable local clustering, a small-world-like structural pattern. A quantitative classification relative to a random-network baseline would additionally require a matched reference ensemble.
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{results/distributions.pdf}
+\caption{Degree, shortest-distance, and local-clustering distributions. Top: Football. Bottom: Facebook. Degree probabilities and distance probabilities are exact; clustering bars show node fractions in bins of width 0.05. Facebook degree axes are logarithmic.}
+\label{fig:dist}
+\end{figure}
+
+\section{Community Structure}
+\subsection{Football: Girvan--Newman}
+Girvan--Newman iteratively removes edges with highest edge betweenness, recalculating betweenness after each removal \cite{gn}. Every partition in its complete divisive hierarchy is evaluated on the original graph using modularity
+\begin{equation}
+Q=\sum_s\left[\frac{m_s}{M}-\left(\frac{K_s}{2M}\right)^2\right],
+\end{equation}
+where $m_s$ is the number of internal edges and $K_s$ is the sum of original degrees in community $s$. The maximum occurs at ten communities with $Q=0.599629$ (Fig.~\ref{fig:football}). Selecting the maximum over this hierarchy provides an explicit rule for choosing the displayed partition.
+
+The adjusted Rand index between this partition and the twelve conference labels is 0.778. This chance-adjusted measure compares whether node pairs are grouped together under both classifications; one represents identical partitions. The observed agreement supports a connection between the detected structure and conference-based scheduling. The ten-community solution also groups some teams differently from the conference classification, consistent with community boundaries reflecting the actual game connections.
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{results/football_communities.pdf}
+\caption{Football communities selected by maximum modularity along the full Girvan--Newman hierarchy. Left: original network, colored by community, using a seeded spring layout. Right: modularity versus community count; the selected partition is marked in red.}
+\label{fig:football}
+\end{figure}
+
+\subsection{Facebook: Louvain and Community Aggregation}
+Louvain optimizes modularity through local node moves and aggregation \cite{louvain}. With resolution one and seed 21365817, it identifies sixteen communities with $Q=0.834956$. Community sizes range from 19 to 548 users. The high modularity indicates a concentration of friendship links within the detected groups relative to the degree-based modularity reference.
+
+Figure~\ref{fig:facebook} summarizes this partition. Community IDs are ordered by decreasing membership. Each node represents a community, its area is proportional to its membership, its border width is proportional to the number of internal friendship edges, and an intercommunity edge has width proportional to its number of original friendship links. A circular layout keeps community nodes separated, while weighted links show their connectivity. For each community we export its membership and internal edge count, and for each connected community pair we export its cross-edge count. The sum of internal and cross-community counts equals all 88,234 original edges.
+
+The figure reveals large groups with substantial internal connectivity and uneven connections between groups. The detected structure is interpreted within the combined ego-network collection: the observation process organizes data around participating users and their friendship neighborhoods. Together with local clustering, this provides context for the pronounced community structure.
+\begin{figure}[t]
+\centering\includegraphics[width=.94\textwidth]{results/facebook_communities.pdf}
+\caption{Facebook community graph. For community $s$, node area is $3n_s$ points squared and border width is $6m_s/16,740$ points. For communities $s,t$, edge width is $5m_{st}/891$ points. These linear scales preserve the required count encodings. Labels identify communities in the exported membership table.}
+\label{fig:facebook}
+\end{figure}
+
+\section{Facebook Resilience}
+We measure $S(q)=|\mathrm{LCC}(G_q)|/N_0$, where $N_0=4,039$ is the original size and $q=r/N_0$ after $r$ removals. Thus, the denominator remains fixed across the entire experiment. Random attacks use fifty independent uniformly shuffled node orders. The plotted curve is their mean at each removal count and the shaded band is one sample standard deviation across trials.
+
+The targeted strategy removes the node with highest \emph{current} degree, updates the degrees of its surviving neighbors, and repeats. Ties are broken by the smallest original node ID. A priority queue implements this adaptive rule. After obtaining each deletion order, reverse node addition with a union--find structure evaluates the largest component at every removal count. Selected checkpoints are verified against direct connected-component calculations.
+
+Figure~\ref{fig:resilience} shows that adaptive degree removal fragments the network more rapidly than random removal. At $q=404/4,039\approx0.1000$, the random mean largest-component fraction is 0.8882 and the targeted value is 0.8079. The first removal fractions at which $S(q)\leq0.5$ are 0.4419 for the random mean and 0.1859 for the targeted curve. The former is a threshold of the mean curve. These observations show that removal of highly connected users has a disproportionate effect on the connectivity of the observed friendship graph. Adaptive removal also changes which nodes are prioritized as neighborhoods lose links.
+\begin{figure}[t]
+\centering\includegraphics[width=.91\textwidth]{results/resilience.pdf}
+\caption{Facebook resilience under fifty random attacks and one deterministic adaptive highest-degree attack. Every curve is evaluated after each individual deletion. Shading shows one sample standard deviation of random trials. Largest-component size is normalized by the original node count.}
+\label{fig:resilience}
+\end{figure}
+
+\section{Discussion}
+Football combines a narrow degree distribution with communities that closely track conference organization. Facebook combines heterogeneous connectivity, strong local clustering, and a pronounced modular partition. Its attack experiment connects this heterogeneity to resilience: uniformly sampled removals preserve a larger connected core than adaptive removal of the most connected remaining users. These findings describe game scheduling and observed friendship connectivity through a shared graph framework.
+
+Reproducible code accompanies all results, including complete distributions, community memberships, aggregate edge counts, and all fifty random attack curves. NetworkX 3.7, NumPy 2.5.5, and Python 3.12.14 were used. The notebook records the computation and figures; the raw archives preserve the source datasets. All reported averages use the full loaded networks, and all distance distributions are exact.
+
+\begin{thebibliography}{6}
+\bibitem{gn} Girvan, M., Newman, M.E.J.: Community structure in social and biological networks. Proc. Natl. Acad. Sci. USA \textbf{99}(12), 7821--7826 (2002). \url{https://doi.org/10.1073/pnas.122653799}
+\bibitem{newman} Newman, M.E.J.: Network data: American College football. University of Michigan. \url{https://websites.umich.edu/~mejn/netdata/} (accessed 1 December 2026)
+\bibitem{fb} McAuley, J., Leskovec, J.: Learning to discover social circles in ego networks. In: Advances in Neural Information Processing Systems \textbf{25}, 539--547 (2012)
+\bibitem{snap} Stanford Network Analysis Project: Social circles: Facebook. \url{https://snap.stanford.edu/data/ego-Facebook.html} (accessed 1 December 2026)
+\bibitem{louvain} Blondel, V.D., Guillaume, J.-L., Lambiotte, R., Lefebvre, E.: Fast unfolding of communities in large networks. J. Stat. Mech. \textbf{2008}, P10008 (2008). \url{https://doi.org/10.1088/1742-5468/2008/10/P10008}
+\end{thebibliography}
+\end{document}

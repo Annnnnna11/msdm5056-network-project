@@ -1,0 +1,65 @@
+{
+  "Football": {
+    "N": 115,
+    "M": 613,
+    "mean_degree": 10.660869565217391,
+    "mean_distance": 2.5081617086193746,
+    "mean_clustering": 0.40321601104209803,
+    "diameter": 4,
+    "max_degree": 12,
+    "density": 0.0935163996948894,
+    "transitivity": 0.4072398190045249,
+    "assortativity": 0.16244224957444287,
+    "communities": 10,
+    "modularity": 0.5996290274077958,
+    "conference_ARI": 0.7781023261432488
+  },
+  "Facebook": {
+    "N": 4039,
+    "M": 88234,
+    "mean_degree": 43.69101262688784,
+    "mean_distance": 3.6925068496963913,
+    "mean_clustering": 0.6055467186200862,
+    "diameter": 8,
+    "max_degree": 1045,
+    "density": 0.010819963503439287,
+    "transitivity": 0.5191742775433075,
+    "assortativity": 0.06357722918564943,
+    "communities": 16,
+    "modularity": 0.834955515974416,
+    "community_sizes": [
+      548,
+      535,
+      435,
+      433,
+      423,
+      350,
+      323,
+      237,
+      226,
+      206,
+      128,
+      73,
+      59,
+      25,
+      19,
+      19
+    ]
+  },
+  "attack": {
+    "trials": 50,
+    "seed": 21365817,
+    "q_half_random": 0.44194107452339687,
+    "q_half_target": 0.18593711314681852,
+    "at_10_percent": {
+      "q": 0.10002475860361476,
+      "random": 0.8881554840307011,
+      "target": 0.8078732359494925
+    }
+  },
+  "environment": {
+    "python": "3.12.14",
+    "networkx": "3.7",
+    "numpy": "2.5.5"
+  }
+}

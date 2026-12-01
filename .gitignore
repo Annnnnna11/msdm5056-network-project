@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+*.aux
+*.log
+*.out
+*.toc
+samplepaper.tex
+results/report-page-*.png
+results/report-contact-sheet.png
+*.fls
+*.fdb_latexmk
