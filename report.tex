@@ -28,7 +28,7 @@ where $t_i$ counts triangles incident to $i$ and $c_i=0$ for $k_i<2$. The degree
 \begin{equation}
 L=\frac{2}{N(N-1)}\sum_{i<j}d(i,j).
 \end{equation}
-Distances are computed exactly in batches of 64 sources using sparse unweighted shortest paths. Ordered source--target counts give the same normalized distribution; exported counts are divided by two to recover unordered pairs. Clustering histograms show fractions of nodes in twenty equal-width bins on $[0,1]$.
+Exact sparse shortest paths are evaluated in batches of 64 sources. Clustering histograms use twenty equal-width bins on $[0,1]$.
 
 \section{Statistical Properties}
 \begin{table}[t]
@@ -63,7 +63,7 @@ Q=\sum_s\left[\frac{m_s}{M}-\left(\frac{K_s}{2M}\right)^2\right],
 \end{equation}
 where $m_s$ is the number of internal edges and $K_s$ is the sum of original degrees in community $s$. The maximum occurs at ten communities with $Q=0.599629$ (Fig.~\ref{fig:football}). Selecting the maximum over this hierarchy provides an explicit rule for choosing the displayed partition.
 
-The adjusted Rand index between this partition and the twelve conference labels is 0.778. This chance-adjusted measure compares whether node pairs are grouped together under both classifications; one represents identical partitions. The observed agreement supports a connection between the detected structure and conference-based scheduling. The ten-community solution also groups some teams differently from the conference classification, consistent with community boundaries reflecting the actual game connections.
+The adjusted Rand index \cite{ari} between this partition and the twelve conference labels is 0.778. This chance-adjusted measure compares whether node pairs are grouped together under both classifications; one represents identical partitions. The observed agreement supports a connection between the detected structure and conference-based scheduling. The ten-community solution also groups some teams differently from the conference classification, consistent with community boundaries reflecting the actual game connections.
 \begin{figure}[t]
 \centering\includegraphics[width=\textwidth]{results/football_communities.pdf}
 \caption{Football communities selected by maximum modularity along the full Girvan--Newman hierarchy. Left: original network, colored by community, using a seeded spring layout. Right: modularity versus community count; the selected partition is marked in red.}
@@ -75,10 +75,10 @@ Louvain optimizes modularity through local node moves and aggregation \cite{louv
 
 Figure~\ref{fig:facebook} summarizes this partition. Community IDs are ordered by decreasing membership. Each node represents a community, its area is proportional to its membership, its border width is proportional to the number of internal friendship edges, and an intercommunity edge has width proportional to its number of original friendship links. A circular layout keeps community nodes separated, while weighted links show their connectivity. For each community we export its membership and internal edge count, and for each connected community pair we export its cross-edge count. The sum of internal and cross-community counts equals all 88,234 original edges.
 
-The figure reveals large groups with substantial internal connectivity and uneven connections between groups. The detected structure is interpreted within the combined ego-network collection: the observation process organizes data around participating users and their friendship neighborhoods. Together with local clustering, this provides context for the pronounced community structure.
+Of the 88,234 friendship edges, 84,787 (96.09\%) lie within the detected communities and 3,447 connect different communities. The strongest cross-community connection contains 891 edges and joins communities 5 and 8. This quantifies the combination of dense internal connectivity and uneven connections between groups shown in the figure. The detected structure is interpreted within the combined ego-network collection: the observation process organizes data around participating users and their friendship neighborhoods. Together with local clustering, this provides context for the pronounced community structure.
 \begin{figure}[t]
-\centering\includegraphics[width=.94\textwidth]{results/facebook_communities.pdf}
-\caption{Facebook community graph. For community $s$, node area is $3n_s$ points squared and border width is $6m_s/16,740$ points. For communities $s,t$, edge width is $5m_{st}/891$ points. These linear scales preserve the required count encodings. Labels identify communities in the exported membership table.}
+\centering\includegraphics[width=.82\textwidth]{results/facebook_communities.pdf}
+\caption{Facebook community graph. For community $s$, node area is $3n_s$ points squared and border width is $6m_s/16,687$ points. For communities $s,t$, edge width is $5m_{st}/891$ points. These linear scales preserve the required count encodings. Labels identify communities in the exported membership table.}
 \label{fig:facebook}
 \end{figure}
 
@@ -95,15 +95,17 @@ Figure~\ref{fig:resilience} shows that adaptive degree removal fragments the net
 \end{figure}
 
 \section{Discussion}
-Football combines a narrow degree distribution with communities that closely track conference organization. Facebook combines heterogeneous connectivity, strong local clustering, and a pronounced modular partition. Its attack experiment connects this heterogeneity to resilience: uniformly sampled removals preserve a larger connected core than adaptive removal of the most connected remaining users. These findings describe game scheduling and observed friendship connectivity through a shared graph framework.
+Football combines a narrow degree distribution with communities that closely track conference organization. Facebook combines heterogeneous connectivity, strong local clustering, and a pronounced modular partition. Its attack experiment shows that uniformly sampled removals preserve a larger connected core than adaptive removal of the most connected remaining users. Degree heterogeneity and the observed community organization provide structural context for this difference; the experiment measures their combined contribution through the actual graph connectivity. These findings describe game scheduling and observed friendship connectivity through a shared graph framework.
 
-Reproducible code accompanies all results, including complete distributions, community memberships, aggregate edge counts, and all fifty random attack curves. NetworkX 3.7, NumPy 2.5.5, and Python 3.12.14 were used. The notebook records the computation and figures; the raw archives preserve the source datasets. All reported averages use the full loaded networks, and all distance distributions are exact.
+The GitHub repository \cite{code} contains the executed notebook, source data, community memberships, aggregate graph, and all fifty attack curves. Computation used Python 3.12.14, NetworkX 3.7, and NumPy 2.5.5.
 
-\begin{thebibliography}{6}
+\begin{thebibliography}{7}
 \bibitem{gn} Girvan, M., Newman, M.E.J.: Community structure in social and biological networks. Proc. Natl. Acad. Sci. USA \textbf{99}(12), 7821--7826 (2002). \url{https://doi.org/10.1073/pnas.122653799}
 \bibitem{newman} Newman, M.E.J.: Network data: American College football. University of Michigan. \url{https://websites.umich.edu/~mejn/netdata/} (accessed 1 December 2026)
 \bibitem{fb} McAuley, J., Leskovec, J.: Learning to discover social circles in ego networks. In: Advances in Neural Information Processing Systems \textbf{25}, 539--547 (2012)
 \bibitem{snap} Stanford Network Analysis Project: Social circles: Facebook. \url{https://snap.stanford.edu/data/ego-Facebook.html} (accessed 1 December 2026)
 \bibitem{louvain} Blondel, V.D., Guillaume, J.-L., Lambiotte, R., Lefebvre, E.: Fast unfolding of communities in large networks. J. Stat. Mech. \textbf{2008}, P10008 (2008). \url{https://doi.org/10.1088/1742-5468/2008/10/P10008}
+\bibitem{ari} Hubert, L., Arabie, P.: Comparing partitions. Journal of Classification \textbf{2}, 193--218 (1985). \url{https://doi.org/10.1007/BF01908075}
+\bibitem{code} Yang, C.: MSDM 5056 network project: Football and Facebook analysis. Source code, executed notebook, datasets and results. \url{https://github.com/Annnnnna11/msdm5056-network-project}. Experiment version: \texttt{bb74d13}; seed 21365817 (2026)
 \end{thebibliography}
 \end{document}
